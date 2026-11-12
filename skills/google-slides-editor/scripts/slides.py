@@ -175,18 +175,50 @@ def cmd_add_slide(svc, a):
     print(r["replies"][0]["createSlide"]["objectId"])
 
 
+def _upload_temp_image(creds, path):
+    """Upload a local image to Drive, share it by link, return (drive, file_id, url)."""
+    from googleapiclient.http import MediaFileUpload
+    drive = build("drive", "v3", credentials=creds)
+    f = drive.files().create(body={"name": Path(path).name}, media_body=MediaFileUpload(path), fields="id").execute()
+    drive.permissions().create(fileId=f["id"], body={"type": "anyone", "role": "reader"}).execute()
+    return drive, f["id"], f"https://drive.google.com/uc?export=download&id={f['id']}"
+
+
 def cmd_add_image(svc, a):
     s = find_slide(get(svc, a.pres), a.slide)
+    url, drive = a.url, None
+    if not re.match(r"https?://", a.url):  # local file -> temporary Drive upload
+        if not Path(a.url).is_file():
+            sys.exit(f"No such file: {a.url}")
+        drive, fid, url = _upload_temp_image(svc._http.credentials, a.url)
     pt = lambda v: {"magnitude": v, "unit": "PT"}
-    r = batch(svc, a.pres, [{"createImage": {"url": a.url, "elementProperties": {
-        "pageObjectId": s["objectId"], "size": {"width": pt(a.w), "height": pt(a.h)},
-        "transform": {"scaleX": 1, "scaleY": 1, "translateX": a.x, "translateY": a.y, "unit": "PT"}}}}])
+    try:
+        r = batch(svc, a.pres, [{"createImage": {"url": url, "elementProperties": {
+            "pageObjectId": s["objectId"], "size": {"width": pt(a.w), "height": pt(a.h)},
+            "transform": {"scaleX": 1, "scaleY": 1, "translateX": a.x, "translateY": a.y, "unit": "PT"}}}}])
+    finally:
+        if drive:  # Slides copies the image on insert, so the Drive file is no longer needed
+            drive.files().delete(fileId=fid).execute()
     print(r["replies"][0]["createImage"]["objectId"])
+
+
+def cmd_thumbnail(svc, a):
+    import urllib.request
+    p = get(svc, a.pres)
+    for ref in a.slides:
+        s = find_slide(p, ref)
+        n = p["slides"].index(s) + 1
+        url = svc.presentations().pages().getThumbnail(presentationId=a.pres, pageObjectId=s["objectId"],
+                                                       thumbnailProperties_thumbnailSize="MEDIUM").execute()["contentUrl"]
+        out = Path(a.out) / f"slide-{n}.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(url, out)
+        print(out)
 
 
 def cmd_batch(svc, a):
     reqs = json.load(sys.stdin if a.file == "-" else open(a.file))
-    print(json.dumps(batch(svc, a.pres, reqs.get("requests", reqs)), indent=2))
+    print(json.dumps(batch(svc, a.pres, reqs["requests"] if isinstance(reqs, dict) else reqs), indent=2))
 
 
 def main():
@@ -204,8 +236,9 @@ def main():
     p = c("duplicate-slide", cmd_duplicate, "duplicate slide, prints new id"); p.add_argument("slide")
     p = c("move-slide", cmd_move, "move slide to 1-based position"); p.add_argument("slide"); p.add_argument("to", type=int)
     p = c("add-slide", cmd_add_slide, "add slide"); p.add_argument("--layout", default="TITLE_AND_BODY"); p.add_argument("--at", type=int)
-    p = c("add-image", cmd_add_image, "insert image from public URL (points)"); p.add_argument("slide"); p.add_argument("url")
+    p = c("add-image", cmd_add_image, "insert image from public URL or local file (points; fits inside w×h keeping aspect)"); p.add_argument("slide"); p.add_argument("url")
     for k, d in (("x", 50), ("y", 50), ("w", 300), ("h", 200)): p.add_argument(f"--{k}", type=float, default=d)
+    p = c("thumbnail", cmd_thumbnail, "save PNG previews of slides to verify layout"); p.add_argument("slides", nargs="+"); p.add_argument("--out", default=".")
     p = c("batch", cmd_batch, "raw batchUpdate requests from JSON file or -"); p.add_argument("file")
     a = ap.parse_args()
     try:
