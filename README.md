@@ -6,6 +6,7 @@ Repo for all my talks (slides and code)
 
 - [Description](#description)
 - [Speaking Engagements](#speaking-engagements)
+  - [2026](#2026)
   - [2025](#2025)
   - [2024](#2024)
   - [2023](#2023)
@@ -28,6 +29,12 @@ A selection of previous talks can be viewed at https://bit.ly/siv-talks-playlist
 ## Speaking Engagements
 
 ⚡ indicates lightning talk
+
+### 2026
+
+| Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Topic | Location | Links&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
+| :--- | :---- | :------- | :--- |
+|Nov 12|[Unlocking the Power of Health Data: An Introduction to Python and FHIR](https://github.com/alysivji/talks/tree/main/fhir-interoperability)|[ChiPy](https://www.chipy.org)|[Slides](https://bit.ly/python-on-fhir)
 
 ### 2025
 
