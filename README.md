@@ -34,6 +34,7 @@ A selection of previous talks can be viewed at https://bit.ly/siv-talks-playlist
 
 | Date&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Topic | Location | Links&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |
 | :--- | :---- | :------- | :--- |
+|Dec 17|DevOps Claus: Adventures in Agentic Infrastructure|[ChiPy](https://www.chipy.org)|[Slides](https://docs.google.com/presentation/d/1hDDP6FCm0nknFUbAMQOZ9djfgS0--ueUUMToClzZSN8/edit?usp=sharing)
 |Nov 12|[Unlocking the Power of Health Data: An Introduction to Python and FHIR](https://github.com/alysivji/talks/tree/main/fhir-interoperability)|[ChiPy](https://www.chipy.org)|[Slides](https://bit.ly/python-on-fhir)
 
 ### 2025
